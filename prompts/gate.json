@@ -1,0 +1,58 @@
+{
+  "code": [
+    "Write a Python function that merges two sorted lists.",
+    "Write a SQL query that finds the top 3 customers by total order value.",
+    "Implement binary search in JavaScript with comments.",
+    "Write a bash script that counts the lines in every .txt file in a folder.",
+    "Write a unit test in pytest for a function that reverses a string.",
+    "Write a Python class for a stack with push, pop and peek.",
+    "Explain what this does and fix the bug: def avg(xs): return sum(xs) / len(xs) + 1",
+    "Write a Python function that checks whether a string is a palindrome, ignoring spaces and case.",
+    "Write a C function that reverses a linked list in place.",
+    "Write a Python script that reads a CSV file and prints the mean of each numeric column.",
+    "Write a regular expression that matches valid email addresses and explain each part.",
+    "Write a recursive Python function for the nth Fibonacci number, then a faster iterative version."
+  ],
+  "math": [
+    "Solve step by step: a train travels 180 km in 2.5 hours. What is its average speed?",
+    "What is the derivative of x^3 * sin(x)? Show the steps.",
+    "If 3x + 7 = 25, what is x? Explain.",
+    "A store sells pens at 3 for $2. How much do 18 pens cost? Show your work.",
+    "Prove that the sum of two even numbers is even.",
+    "A rectangle has perimeter 30 and length 9. What is its area? Show the steps.",
+    "What is the probability of getting exactly two heads in three fair coin flips? Explain.",
+    "Compute 17 * 23 step by step.",
+    "Solve the system: x + y = 10, x - y = 4. Show your work.",
+    "A price rises 20% and then falls 20%. What is the net change? Explain.",
+    "Find the integral of 2x * e^(x^2) dx. Show the substitution.",
+    "How many ways can 5 people sit in a row? Explain the reasoning."
+  ],
+  "creative": [
+    "Write a short story about a lighthouse keeper who finds a message in a bottle.",
+    "Write a poem about the first snow of winter.",
+    "Describe a city built entirely on bridges.",
+    "Write the opening paragraph of a mystery novel set in a library.",
+    "Write a dialogue between a robot and a child who meet in a park.",
+    "Write a fable about a fox who learns patience.",
+    "Describe the taste of a fruit that does not exist.",
+    "Write a letter from a soldier to his family in the year 2300.",
+    "Write a haiku sequence about the ocean at night.",
+    "Write a short scene where two old friends meet after twenty years.",
+    "Invent a holiday and describe how people celebrate it.",
+    "Write a monologue for a villain who believes they are the hero."
+  ],
+  "chat": [
+    "Summarize the causes of the French Revolution.",
+    "What are the main differences between TCP and UDP?",
+    "Explain photosynthesis to a ten year old.",
+    "Give three tips for preparing for a job interview.",
+    "Translate to French: The weather is nice today and we are going to the park.",
+    "List the planets of the solar system with one fact about each.",
+    "Write an email asking a professor for a deadline extension.",
+    "What is the difference between a virus and a bacterium?",
+    "Describe how to make a simple tomato pasta sauce.",
+    "How does compound interest work? Give an example.",
+    "What should I consider when buying a used car?",
+    "Explain the difference between weather and climate."
+  ]
+}
