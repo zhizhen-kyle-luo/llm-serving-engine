@@ -9,7 +9,7 @@ from transformers import AutoTokenizer
 from transformers.generation.candidate_generator import AssistedCandidateGenerator
 
 from llm_serving_engine.logs import DRAFTER, GREEDY, TARGET, align_vocab, build_log, default_device, encode, load
-from llm_serving_engine.policies import HFRefit
+from llm_serving_engine.policies import CostAware, HFRefit
 from llm_serving_engine.replay import StaticThreshold, replay
 
 DEVICE = default_device()
@@ -72,17 +72,17 @@ def test_replay_matches_hf(setup, cap, threshold, refit):
         assert replay(log, MAX_NEW, rule, cap=cap) == rounds
 
 
-def test_rule_inside_hf_matches_replay(setup):
+# a cheap plain step (plain_ratio 0.3) makes skipping attractive often enough that both skipped and drafting rounds occur
+@pytest.mark.parametrize("make", [lambda: CostAware(0.38, full_info=False, plain_ratio=0.3, explore=0.3), HFRefit],
+                         ids=["cost-aware with skipping", "hf refit kept across requests"])
+def test_rule_inside_hf_matches_replay(setup, make):
     """A rule plugged into the real loop must make the same rounds as its replay, with state carried across prompts."""
     from llm_serving_engine.hf_rule import use_rule
-    from llm_serving_engine.policies import CostAware
 
     tokenizer, target, drafter, logs = setup
-    # a cheap plain step (plain_ratio 0.3) makes skipping attractive often enough that both skipped and drafting rounds occur
-    live_rule = CostAware(0.38, full_info=False, plain_ratio=0.3, explore=0.3)
-    replay_rule = CostAware(0.38, full_info=False, plain_ratio=0.3, explore=0.3)
+    live_rule, replay_rule = make(), make()
     all_rounds = []
-    # the third prompt must end by eos inside the budget, and the rule must both skip and draft
+    # the third prompt must end by eos inside the budget
     assert len(logs[2]["gen"]) < MAX_NEW
     for log in logs:
         with use_rule(live_rule):
@@ -90,4 +90,6 @@ def test_rule_inside_hf_matches_replay(setup):
         assert torch.equal(text, log["gen"])
         assert replay(log, MAX_NEW, replay_rule) == rounds
         all_rounds.extend(rounds)
-    assert any(d == 0 for d, _ in all_rounds) and any(d > 0 for d, _ in all_rounds)
+    assert any(d > 0 for d, _ in all_rounds)
+    if hasattr(live_rule, "skip"):
+        assert any(d == 0 for d, _ in all_rounds)

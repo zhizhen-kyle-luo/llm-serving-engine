@@ -103,14 +103,16 @@ class CostAware:
 
 
 class UCBLength:
-    """Bandit over fixed draft lengths, the frame of prior work (BanditSpec, Nightjar).
+    """A UCB1 baseline over fixed draft lengths, including k = 0 (no speculation) when plain_ratio is given.
 
     Each round picks k by a ratio-of-sums UCB index (tokens produced over time spent with that k) and
-    learns only from the k it played. Time is in units of one round, with each draft token costing cost_ratio.
+    learns only from the k it played. Time is in units of one round, with each draft token costing
+    cost_ratio and a plain step (k = 0) costing plain_ratio. Not a reimplementation of BanditSpec or Nightjar.
     """
 
-    def __init__(self, cost_ratio, lengths=range(1, 9)):
-        self.cost_ratio, self.lengths = cost_ratio, list(lengths)
+    def __init__(self, cost_ratio, plain_ratio=None, lengths=range(1, 9), bonus=1.0):
+        self.cost_ratio, self.plain_ratio, self.bonus = cost_ratio, plain_ratio, bonus
+        self.lengths = ([0] if plain_ratio is not None else []) + list(lengths)
         self.pulls = {k: 0 for k in self.lengths}
         self.tokens = {k: 0.0 for k in self.lengths}
         self.time = {k: 0.0 for k in self.lengths}
@@ -125,7 +127,7 @@ class UCBLength:
         # the bonus is scaled by the best possible rate so it is comparable to observed rates
         scale = (max(self.lengths) + 1) / (1 + self.cost_ratio * max(self.lengths))
         self.k = max(self.lengths, key=lambda k: self.tokens[k] / self.time[k]
-                     + scale * np.sqrt(2 * np.log(n) / self.pulls[k]))
+                     + self.bonus * scale * np.sqrt(2 * np.log(n) / self.pulls[k]))
         return self.k
 
     def stop(self, confs):
@@ -134,4 +136,4 @@ class UCBLength:
     def update(self, log, start, confs, accepted):
         self.pulls[self.k] += 1
         self.tokens[self.k] += accepted + 1
-        self.time[self.k] += 1 + self.cost_ratio * len(confs)
+        self.time[self.k] += self.plain_ratio if self.k == 0 else 1 + self.cost_ratio * len(confs)

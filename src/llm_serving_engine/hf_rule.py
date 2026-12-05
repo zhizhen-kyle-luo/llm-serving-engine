@@ -1,5 +1,6 @@
 """Run a replay stopping rule inside real hf assisted generation, to check replay predictions against wall-clock time."""
 
+import time
 from contextlib import contextmanager
 
 import torch
@@ -42,8 +43,13 @@ def use_rule(rule, counts=None):
         # round rebuild it from the full text (one extra drafter pass after each run of skipped rounds)
         if hasattr(rule, "skip") and self._calculate_new_tokens(input_ids)[1] > 0 and rule.skip():
             self.assistant_kwargs.pop("cache", None)
+            if counts is not None:
+                counts["skipped"] = counts.get("skipped", 0) + 1
             return input_ids, None
         if self.assistant_kwargs.get("cache") is None:
+            # includes each call's first drafting round, which has no cache yet either
+            if counts is not None:
+                counts["cacheless"] = counts.get("cacheless", 0) + 1
             # without a cache hf skips its per-round mask and position update, so bring them to the full length here
             is_enc_dec = self.assistant_model.config.is_encoder_decoder
             self.assistant_kwargs = _prepare_attention_mask(self.assistant_kwargs, input_ids.shape[-1], is_enc_dec)
@@ -56,8 +62,11 @@ def use_rule(rule, counts=None):
         return args
 
     def patched_update(self, input_ids, scores, num_matches):
+        t = time.perf_counter()
         rule.update(None, None, stop.confs, int(num_matches))
         if counts is not None:
+            # the learner's own cpu time; hf refit kept across requests reruns its roc fit on a growing history
+            counts["update_s"] = counts.get("update_s", 0.0) + time.perf_counter() - t
             counts["rounds"] += 1
             counts["drafted"] += len(stop.confs)
         return update(self, input_ids, scores, num_matches)
